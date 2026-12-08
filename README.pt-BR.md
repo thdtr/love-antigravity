@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo.svg" width="240" alt="love-antigravity">
   <p>O fluxo do love no Antigravity CLI.</p>
-  <p><a href="README.md">English</a> · <a href="https://github.com/thdtr/love">love</a></p>
+  <p><a href="README.md">English</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/thdtr/love">love</a></p>
 </div>
 
 O love-antigravity roda o fluxo do [love](https://github.com/thdtr/love) no [Antigravity CLI](https://antigravity.google/cli) (`agy`). Ele é feito só para o CLI. A IDE e o app desktop do Antigravity não são suportados.

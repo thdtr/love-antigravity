@@ -3,7 +3,7 @@
 Writes:
   assets/logo.svg    mark + "love", adapts to light/dark
   assets/mark.svg    the mark alone
-  assets/icon.png    512 px, the plugin's logo in plugin.json
+  plugins/love/assets/icon.png    512 px, the plugin icon (Agent Plugins 4.3.1)
 
 The mark is love's: two identical bands turned 180 degrees, each passing under
 the other. Here it floats a little above a soft shadow on the ground, which is
@@ -167,7 +167,8 @@ def write_icon():
     if not shutil.which("magick"):
         raise SystemExit("ImageMagick 7 (`magick`) is needed for the PNG icon.")
     defs, body = mark(ACCENT)
-    icon_svg = ASSETS / "icon.svg.tmp"
+    icon_dir = ROOT / "plugins" / "love" / "assets"
+    icon_svg = icon_dir / "icon.svg.tmp"
     icon_svg.write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
         f'<rect width="64" height="64" fill="{NIGHT}"/>'
@@ -176,7 +177,7 @@ def write_icon():
         f"{ground(ACCENT, 0.35)}{body}</g>"
         "</svg>"
     )
-    out = ASSETS / "icon.png"
+    out = icon_dir / "icon.png"
     subprocess.run(
         ["magick", "-background", "none", "-density", "1200", str(icon_svg), "-resize", "512x512", f"png32:{out}"],
         check=True,

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "love",
+  "displayName": "love",
+  "version": "0.0.0",
+  "description": "love's workflow on the Antigravity CLI. Spec, tested slices and pull requests on the same project files as love for Claude Code.",
+  "author": {
+    "name": "Thiago Dutra",
+    "url": "https://github.com/thdtr"
+  },
+  "homepage": "https://github.com/thdtr/love-antigravity",
+  "repository": "https://github.com/thdtr/love-antigravity",
+  "license": "MIT",
+  "keywords": ["workflow", "spec", "tdd", "pull-requests", "linux"]
+}

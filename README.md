@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo.svg" width="240" alt="love-antigravity">
   <p>love's workflow on the Antigravity CLI.</p>
-  <p><a href="README.pt-BR.md">Português</a> · <a href="https://github.com/thdtr/love">love</a></p>
+  <p><a href="README.pt-BR.md">Português</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/thdtr/love">love</a></p>
 </div>
 
 love-antigravity runs [love](https://github.com/thdtr/love)'s workflow on the [Antigravity CLI](https://antigravity.google/cli) (`agy`). It's made for the CLI only. The Antigravity IDE and desktop app aren't supported.

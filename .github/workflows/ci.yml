@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: JSON
+        run: jq empty plugins/love/plugin.json
+
+  version:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Version bumped and in CHANGELOG.md
+        run: |
+          base="origin/${{ github.base_ref }}"
+          if [[ -z "$(git diff --name-only "$base"...HEAD -- plugins/love)" ]]; then
+            echo "No plugin change."
+            exit 0
+          fi
+          manifest=plugins/love/plugin.json
+          old="$(git show "$base:$manifest" 2>/dev/null | jq -r .version)"
+          new="$(jq -r .version "$manifest")"
+          if [[ "$new" == "$old" ]]; then
+            echo "::error file=$manifest::The plugin changed but the version is still $old."
+            exit 1
+          fi
+          if ! grep -q "^## ${new//./\\.} " CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no section for $new."
+            exit 1
+          fi
+          echo "$old -> $new"
