@@ -1,0 +1,58 @@
+<div align="center">
+  <img src="assets/logo.svg" width="240" alt="love-antigravity">
+  <p>O fluxo do love no Antigravity CLI.</p>
+  <p><a href="README.md">English</a> · <a href="https://github.com/thdtr/love">love</a></p>
+</div>
+
+O love-antigravity roda o fluxo do [love](https://github.com/thdtr/love) no [Antigravity CLI](https://antigravity.google/cli) (`agy`). Ele é feito só para o CLI. A IDE e o app desktop do Antigravity não são suportados.
+
+Use quando a cota do Claude Code acabar. Os dois leem e escrevem os mesmos arquivos do projeto, então você para num e continua no outro.
+
+Ainda está em desenvolvimento. Não há versão para instalar.
+
+## O que você precisa
+
+- Linux
+- Antigravity CLI, logado
+- git, bash 5 e jq
+- [GitHub CLI](https://cli.github.com/), logado com `gh auth login`
+- [gitleaks](https://github.com/gitleaks/gitleaks), se quiser barrar senhas e chaves antes de cada commit
+- Um projeto configurado pelo `/kickoff` do love no Claude Code
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `/love:spec` | Faz a entrevista e escreve a spec em `docs/specs/` |
+| `/love:build` | Implementa a spec fatia por fatia, cada uma com um teste que falha primeiro e um commit |
+| `/love:fix` | Acha a causa do bug antes de mexer no código |
+| `/love:wrap` | Abre o pull request e espera o CI. Só faz o merge quando você mandar |
+| `/love:kickoff` | Confere se a sua máquina e o projeto estão prontos. Não muda nada |
+
+## Trocando de ferramenta
+
+Faça o commit antes de trocar. A spec, com as fatias marcadas, e os commits são tudo o que a outra ferramenta precisa.
+
+```text
+claude  > /spec "o cliente pode salvar produtos numa lista de desejos"
+agy     > /love:build wishlist
+claude  > /build wishlist
+claude  > /wrap
+```
+
+O último `/build` no Claude Code pula as fatias já marcadas na spec e faz a revisão final.
+
+## O que muda em relação ao love
+
+| love no Claude Code | love-antigravity |
+|---|---|
+| `/kickoff` configura o projeto | `/love:kickoff` só confere. Configure no Claude Code |
+| Dois revisores no fim do `/build` | Ainda sem revisão. Rode `/build <slug>` no Claude Code |
+| Perguntas com respostas para clicar e versões rápidas para comparar | Perguntas em texto, cada uma com uma resposta sugerida |
+| Bots | Nenhum |
+
+As verificações são as mesmas, do `scripts/gate.sh` do seu projeto. Elas rodam antes de cada commit e no fim de cada resposta. O Antigravity deixa a ação passar quando um hook quebra, então os hooks do love-antigravity sempre devolvem uma decisão explícita, e o CI roda o `gate.sh --all` antes de qualquer merge.
+
+## Licença
+
+[MIT](LICENSE)
