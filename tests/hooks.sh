@@ -16,9 +16,6 @@ fail() {
   echo "     $2"
   failures=$((failures + 1))
 }
-check() { # name, condition result (0 = pass), detail
-  if [[ "$2" == 0 ]]; then pass "$1"; else fail "$1" "$3"; fi
-}
 
 # A project set up by love, with the hooks on. Its quick gate fails while
 # $tmp/gate-fails exists and logs its arguments.
@@ -60,77 +57,77 @@ decision() { jq -r '.decision // "none"' <<<"$out" 2>/dev/null; }
 
 new_project
 hook pre "$(run_command 'git commit --no-verify -m x')"
-check "--no-verify is denied with the reason" "$([[ $code == 0 && "$(decision)" == deny && "$out" == *"--no-verify"* ]]; echo $?)" "code=$code out=$out"
+if [[ $code == 0 && "$(decision)" == deny && "$out" == *"--no-verify"* ]]; then pass "--no-verify is denied with the reason"; else fail "--no-verify is denied with the reason" "code=$code out=$out"; fi
 
 hook pre "$(run_command 'git -c core.hooksPath=/dev/null commit -m x')"
-check "moving core.hooksPath is denied" "$([[ "$(decision)" == deny && "$out" == *"core.hooksPath"* ]]; echo $?)" "out=$out"
+if [[ "$(decision)" == deny && "$out" == *"core.hooksPath"* ]]; then pass "moving core.hooksPath is denied"; else fail "moving core.hooksPath is denied" "out=$out"; fi
 
 git -C "$repo" config --unset core.hooksPath
 hook pre "$(run_command 'git commit -m x')"
-check "a commit with the hooks off is denied with the command that turns them on" "$([[ "$(decision)" == deny && "$out" == *"git config core.hooksPath .githooks"* ]]; echo $?)" "out=$out"
+if [[ "$(decision)" == deny && "$out" == *"git config core.hooksPath .githooks"* ]]; then pass "a commit with the hooks off is denied with the command that turns them on"; else fail "a commit with the hooks off is denied with the command that turns them on" "out=$out"; fi
 git -C "$repo" config core.hooksPath .githooks
 
 hook pre "$(run_command 'git commit -m "feat: x"')"
-check "a normal commit is allowed explicitly" "$([[ $code == 0 && "$(decision)" == allow ]]; echo $?)" "code=$code out=$out"
+if [[ $code == 0 && "$(decision)" == allow ]]; then pass "a normal commit is allowed explicitly"; else fail "a normal commit is allowed explicitly" "code=$code out=$out"; fi
 
 bin="$tmp/bin"
 mkdir -p "$bin"
 printf '#!/usr/bin/env bash\necho "build pending"\nexit 8\n' >"$bin/gh"
 chmod +x "$bin/gh"
 out="$(cd "$plugin" && run_command 'gh pr merge 3 --squash' | PATH="$bin:$PATH" bash ./scripts/hook.sh pre)"
-check "a merge with a running check is denied" "$([[ "$(decision)" == deny && "$out" == *"still running"* ]]; echo $?)" "out=$out"
+if [[ "$(decision)" == deny && "$out" == *"still running"* ]]; then pass "a merge with a running check is denied"; else fail "a merge with a running check is denied" "out=$out"; fi
 
 hook pre "$(jq -cn '{toolCall: {name: "read_file", args: {Path: "/etc/hosts"}}}')"
-check "other tools are allowed explicitly" "$([[ "$(decision)" == allow ]]; echo $?)" "out=$out"
+if [[ "$(decision)" == allow ]]; then pass "other tools are allowed explicitly"; else fail "other tools are allowed explicitly" "out=$out"; fi
 
 hook pre 'not json'
-check "a payload it can't read still gets a decision" "$([[ $code == 0 && "$(decision)" == allow ]]; echo $?)" "code=$code out=$out"
+if [[ $code == 0 && "$(decision)" == allow ]]; then pass "a payload it can't read still gets a decision"; else fail "a payload it can't read still gets a decision" "code=$code out=$out"; fi
 
 # PostToolUse
 
 rm -f "$tmp/formatted"
 echo 'x = 1' >"$repo/app.py"
 hook post "$(jq -cn --arg cwd "$repo" --arg p "$repo/app.py" '{hookEventName: "PostToolUse", cwd: $cwd, toolCall: {name: "write_file", args: {Path: $p}}, error: ""}')"
-check "an edited file is formatted with the project's format.sh" "$([[ $code == 0 && "$out" == "{}" && "$(cat "$tmp/formatted" 2>/dev/null)" == "formatted $repo/app.py" ]]; echo $?)" "code=$code out=$out formatted=$(cat "$tmp/formatted" 2>/dev/null)"
+if [[ $code == 0 && "$out" == "{}" && "$(cat "$tmp/formatted" 2>/dev/null)" == "formatted $repo/app.py" ]]; then pass "an edited file is formatted with the project's format.sh"; else fail "an edited file is formatted with the project's format.sh" "code=$code out=$out formatted=$(cat "$tmp/formatted" 2>/dev/null)"; fi
 
 rm -f "$tmp/formatted"
 hook post "$(jq -cn --arg cwd "$repo" '{cwd: $cwd, toolCall: {name: "edit_file", args: {Path: "app.py"}}, error: ""}')"
-check "a relative path is resolved from cwd" "$([[ -f "$tmp/formatted" ]]; echo $?)" "out=$out"
+if [[ -f "$tmp/formatted" ]]; then pass "a relative path is resolved from cwd"; else fail "a relative path is resolved from cwd" "out=$out"; fi
 
 rm -f "$tmp/formatted"
 hook post "$(jq -cn --arg cwd "$repo" --arg p "$repo/app.py" '{cwd: $cwd, toolCall: {name: "edit_file", args: {Path: $p}}, error: "target not found"}')"
-check "a failed edit is not formatted" "$([[ "$out" == "{}" && ! -f "$tmp/formatted" ]]; echo $?)" "out=$out"
+if [[ "$out" == "{}" && ! -f "$tmp/formatted" ]]; then pass "a failed edit is not formatted"; else fail "a failed edit is not formatted" "out=$out"; fi
 
 # Stop
 
 : >"$tmp/gate-fails"
 hook stop "$(stop false)"
-check "a failed gate keeps the turn going with the failure as the reason" "$([[ "$(decision)" == continue && "$out" == *"Quick gate failed. tests broke"* ]]; echo $?)" "out=$out"
+if [[ "$(decision)" == continue && "$out" == *"Quick gate failed. tests broke"* ]]; then pass "a failed gate keeps the turn going with the failure as the reason"; else fail "a failed gate keeps the turn going with the failure as the reason" "out=$out"; fi
 
 : >"$tmp/gate-args"
 hook stop "$(stop true)"
-check "a continuation passes --repeat-ok, so the same failure can't loop" "$([[ "$(cat "$tmp/gate-args")" == "--repeat-ok" ]]; echo $?)" "args=$(cat "$tmp/gate-args")"
+if [[ "$(cat "$tmp/gate-args")" == "--repeat-ok" ]]; then pass "a continuation passes --repeat-ok, so the same failure can't loop"; else fail "a continuation passes --repeat-ok, so the same failure can't loop" "args=$(cat "$tmp/gate-args")"; fi
 
 : >"$tmp/gate-args"
 hook stop "$(stop false USER_CANCELED)"
-check "a canceled turn is not gated" "$([[ "$out" == "{}" && ! -s "$tmp/gate-args" ]]; echo $?)" "out=$out"
+if [[ "$out" == "{}" && ! -s "$tmp/gate-args" ]]; then pass "a canceled turn is not gated"; else fail "a canceled turn is not gated" "out=$out"; fi
 
 : >"$tmp/gate-args"
 hook stop "$(stop false)"
-check "the conversation already sent back gets --repeat-ok, since agy leaves continuationActive false" "$([[ "$(cat "$tmp/gate-args")" == "--repeat-ok" ]]; echo $?)" "args=$(cat "$tmp/gate-args")"
+if [[ "$(cat "$tmp/gate-args")" == "--repeat-ok" ]]; then pass "the conversation already sent back gets --repeat-ok, since agy leaves continuationActive false"; else fail "the conversation already sent back gets --repeat-ok, since agy leaves continuationActive false" "args=$(cat "$tmp/gate-args")"; fi
 
 : >"$tmp/gate-args"
 hook stop "$(stop false NO_TOOL_CALL conv-2)"
-check "another conversation is gated in full" "$([[ "$(decision)" == continue && "$(cat "$tmp/gate-args")" == "" ]]; echo $?)" "args=$(cat "$tmp/gate-args") out=$out"
+if [[ "$(decision)" == continue && "$(cat "$tmp/gate-args")" == "" ]]; then pass "another conversation is gated in full"; else fail "another conversation is gated in full" "args=$(cat "$tmp/gate-args") out=$out"; fi
 
 rm -f "$tmp/gate-fails"
 hook stop "$(stop false)"
-check "a passing gate lets the turn end" "$([[ "$out" == "{}" ]]; echo $?)" "out=$out"
+if [[ "$out" == "{}" ]]; then pass "a passing gate lets the turn end"; else fail "a passing gate lets the turn end" "out=$out"; fi
 
 repo="$tmp/plain"
 git init -q "$repo"
 hook stop "$(stop false)"
-check "a project without love's hooks is left alone" "$([[ "$out" == "{}" ]]; echo $?)" "out=$out"
+if [[ "$out" == "{}" ]]; then pass "a project without love's hooks is left alone"; else fail "a project without love's hooks is left alone" "out=$out"; fi
 
 # Without jq
 
@@ -138,7 +135,7 @@ nojq="$tmp/nojq"
 mkdir -p "$nojq"
 for tool in bash cat dirname git; do ln -s "$(command -v "$tool")" "$nojq/$tool"; done
 out="$(cd "$plugin" && echo '{}' | PATH="$nojq" bash ./scripts/hook.sh pre)"
-check "without jq it still answers, and the git hooks stay as the check" "$([[ "$out" == '{"decision":"allow"}' ]]; echo $?)" "out=$out"
+if [[ "$out" == '{"decision":"allow"}' ]]; then pass "without jq it still answers, and the git hooks stay as the check"; else fail "without jq it still answers, and the git hooks stay as the check" "out=$out"; fi
 
 echo
 if ((failures == 0)); then echo "all passed"; else
