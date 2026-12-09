@@ -9,12 +9,29 @@ permissions:
   contents: read
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash tests/hooks.sh
+
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: JSON
-        run: jq empty plugins/love/plugin.json
+        run: jq empty plugins/love/plugin.json plugins/love/hooks.json
+      - name: shellcheck
+        run: shellcheck -S warning plugins/love/scripts/*.sh tests/*.sh tools/*.sh
+
+  shared:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Shared scripts match love's main
+        run: |
+          git clone -q --depth 1 https://github.com/thdtr/love "$RUNNER_TEMP/love"
+          bash tools/sync-shared.sh "$RUNNER_TEMP/love" --check
 
   version:
     if: github.event_name == 'pull_request'

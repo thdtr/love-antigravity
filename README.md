@@ -13,8 +13,6 @@ love-antigravity runs [love](https://github.com/thdtr/love)'s workflow on the [A
 
 Use it when your Claude Code quota runs out. Both read and write the same project files, so you stop in one and go on in the other.
 
-It's still in development. Version 0.1.0 is the first one that does something.
-
 ## Requirements
 
 - Linux
@@ -22,7 +20,7 @@ It's still in development. Version 0.1.0 is the first one that does something.
 - git, bash 5 and jq
 - [GitHub CLI](https://cli.github.com/), logged in with `gh auth login`
 - [gitleaks](https://github.com/gitleaks/gitleaks), if you want secrets caught before each commit
-- A project set up by love's `/kickoff` in Claude Code
+- A project set up by love 0.5.0 or newer with `/kickoff` in Claude Code
 
 ## Install
 
@@ -30,17 +28,19 @@ It's still in development. Version 0.1.0 is the first one that does something.
 agy plugin install https://github.com/thdtr/love-antigravity/tree/main/plugins/love
 ```
 
-Open `agy` in a project set up by love and run `/love:kickoff`. To update, run the install command again.
+Open `agy` in a project set up by love and run `/love-kickoff`. To update, run the install command again.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/love:spec` | Interviews you and writes the spec to `docs/specs/` |
-| `/love:build` | Builds the spec slice by slice, each with a test that fails first and a commit |
-| `/love:fix` | Finds the cause of a bug before touching the code |
-| `/love:wrap` | Opens the pull request and waits for CI. Merges only when you say so |
-| `/love:kickoff` | Checks that your machine and the project are ready. It changes nothing |
+| `/love-spec` | Alone, shows your inbox. With a description or `#42`, interviews you and writes the spec to `docs/specs/` |
+| `/love-build` | Builds the spec slice by slice, each with a test that fails first and a commit |
+| `/love-fix` | Finds the cause of a bug before touching the code |
+| `/love-wrap` | Opens the pull request and waits for CI. Merges only when you say so |
+| `/love-kickoff` | Checks that your machine and the project are ready, and turns on the project's git hooks in this clone. It changes no file |
+
+The commands start with `love-` because the Antigravity CLI names a command after its skill, with no plugin prefix.
 
 ## Switching tools
 
@@ -48,7 +48,7 @@ Commit before you switch. The spec, with its checked slices, and the commits are
 
 ```text
 claude  > /spec "customers can save products to a wishlist"
-agy     > /love:build wishlist
+agy     > /love-build wishlist
 claude  > /build wishlist
 claude  > /wrap
 ```
@@ -59,12 +59,14 @@ The last `/build` in Claude Code skips the slices already checked in the spec an
 
 | love on Claude Code | love-antigravity |
 |---|---|
-| `/kickoff` sets up the project | `/love:kickoff` only checks. Set up in Claude Code |
+| `/kickoff` sets up the project | `/love-kickoff` only checks. Set up in Claude Code |
 | Two reviewers at the end of `/build` | No review yet. Run `/build <slug>` in Claude Code |
 | Questions come with clickable answers and quick mockups | Questions come as text, each with a suggested answer |
 | Bots | None |
 
-The checks are the same, from your project's `scripts/gate.sh`. They run before each commit and at the end of each answer. Antigravity lets an action through when a hook crashes, so love-antigravity's hooks always return an explicit decision, and CI runs `gate.sh --all` before any merge.
+The checks are the same. Before each commit they run as your project's git hooks in `.githooks/`, so they don't depend on Antigravity's hooks, and at the end of each answer the plugin runs the same quick gate. Antigravity lets an action through when a hook crashes, so love-antigravity's hooks always return an explicit decision, refuse `--no-verify` and any change to `core.hooksPath`, and CI runs `gate.sh --all` before any merge.
+
+The steps that only gather facts run as one script each, the same scripts love uses in Claude Code: `doctor.sh`, `inbox.sh`, `pr-state.sh` and `ci-log.sh`.
 
 ## License
 
