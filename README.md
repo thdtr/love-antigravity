@@ -2,6 +2,11 @@
   <img src="assets/logo.svg" width="240" alt="love-antigravity">
   <p>love's workflow on the Antigravity CLI.</p>
   <p><a href="README.pt-BR.md">Português</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/thdtr/love">love</a></p>
+  <p>
+    <a href="https://github.com/thdtr/love-antigravity/actions/workflows/ci.yml"><img src="https://github.com/thdtr/love-antigravity/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/thdtr/love-antigravity/releases/latest"><img src="https://img.shields.io/github/v/release/thdtr/love-antigravity?include_prereleases" alt="Release"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+  </p>
 </div>
 
 love-antigravity runs [love](https://github.com/thdtr/love)'s workflow on the [Antigravity CLI](https://antigravity.google/cli) (`agy`). It's made for the CLI only. The Antigravity IDE and desktop app aren't supported.

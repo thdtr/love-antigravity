@@ -2,6 +2,11 @@
   <img src="assets/logo.svg" width="240" alt="love-antigravity">
   <p>O fluxo do love no Antigravity CLI.</p>
   <p><a href="README.md">English</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/thdtr/love">love</a></p>
+  <p>
+    <a href="https://github.com/thdtr/love-antigravity/actions/workflows/ci.yml"><img src="https://github.com/thdtr/love-antigravity/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/thdtr/love-antigravity/releases/latest"><img src="https://img.shields.io/github/v/release/thdtr/love-antigravity?include_prereleases" alt="Release"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Licença"></a>
+  </p>
 </div>
 
 O love-antigravity roda o fluxo do [love](https://github.com/thdtr/love) no [Antigravity CLI](https://antigravity.google/cli) (`agy`). Ele é feito só para o CLI. A IDE e o app desktop do Antigravity não são suportados.
