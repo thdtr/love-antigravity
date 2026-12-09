@@ -13,7 +13,7 @@ love-antigravity runs [love](https://github.com/thdtr/love)'s workflow on the [A
 
 Use it when your Claude Code quota runs out. Both read and write the same project files, so you stop in one and go on in the other.
 
-It's still in development. There's no release to install yet.
+It's still in development. Version 0.1.0 is the first one that does something.
 
 ## Requirements
 
@@ -23,6 +23,14 @@ It's still in development. There's no release to install yet.
 - [GitHub CLI](https://cli.github.com/), logged in with `gh auth login`
 - [gitleaks](https://github.com/gitleaks/gitleaks), if you want secrets caught before each commit
 - A project set up by love's `/kickoff` in Claude Code
+
+## Install
+
+```sh
+agy plugin install https://github.com/thdtr/love-antigravity/tree/main/plugins/love
+```
+
+Open `agy` in a project set up by love and run `/love:kickoff`. To update, run the install command again.
 
 ## Commands
 

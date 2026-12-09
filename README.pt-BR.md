@@ -13,7 +13,7 @@ O love-antigravity roda o fluxo do [love](https://github.com/thdtr/love) no [Ant
 
 Use quando a cota do Claude Code acabar. Os dois leem e escrevem os mesmos arquivos do projeto, então você para num e continua no outro.
 
-Ainda está em desenvolvimento. Não há versão para instalar.
+Ainda está em desenvolvimento. A versão 0.1.0 é a primeira que faz alguma coisa.
 
 ## O que você precisa
 
@@ -23,6 +23,14 @@ Ainda está em desenvolvimento. Não há versão para instalar.
 - [GitHub CLI](https://cli.github.com/), logado com `gh auth login`
 - [gitleaks](https://github.com/gitleaks/gitleaks), se quiser barrar senhas e chaves antes de cada commit
 - Um projeto configurado pelo `/kickoff` do love no Claude Code
+
+## Instalação
+
+```sh
+agy plugin install https://github.com/thdtr/love-antigravity/tree/main/plugins/love
+```
+
+Abra o `agy` num projeto configurado pelo love e rode `/love:kickoff`. Para atualizar, rode o mesmo comando de novo.
 
 ## Comandos
 
