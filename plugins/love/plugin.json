@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "love",
   "displayName": "love",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "love's workflow on the Antigravity CLI. Spec, tested slices and pull requests on the same project files as love for Claude Code.",
   "logo": "assets/icon.png",
   "suggestedPrompts": ["/love-spec", "/love-kickoff"],

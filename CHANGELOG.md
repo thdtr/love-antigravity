@@ -2,6 +2,12 @@
 
 Each version is the `version` in `plugins/love/plugin.json`. Installed copies only update when that number changes. Version 0.0.0 means nothing has been released yet.
 
+## 0.1.1 - 2026-12-08
+
+### Fixed
+
+- The merge guard reads the checks of the pull request the command names. It follows `-R`/`--repo`, a PR URL, and a `cd` earlier in the command, instead of always using the agent's folder. When gh can't find the PR, the refusal says how to name its repository. Same fix as love 0.5.1.
+
 ## 0.1.0 - 2026-12-08
 
 The first version that does something. Needs a project set up by love 0.5.0 or newer.
